@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Room Monitor</title>
+</head>
+<body>
+  <h1>Live Temperature & Humidity</h1>
+  <p>Temperature: <span id="tempValue">--</span> °C</p>
+  <p>Humidity: <span id="humValue">--</span> %</p>
+  <canvas id="chart" width="600" height="300"></canvas>
+
+  <script>
+    const channelId = YOUR_CHANNEL_ID;
+    const readApiKey = 'YOUR_READ_API_KEY';
+
+    async function fetchData() {
+      const url = `https://api.thingspeak.com/channels/${channelId}/feeds.json?api_key=${readApiKey}&results=50`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      const feeds = data.feeds;
+      if (!feeds || feeds.length === 0) return;
+
+      const last = feeds[feeds.length - 1];
+      const temp = parseFloat(last.field1);
+      const hum  = parseFloat(last.field2);
+
+      document.getElementById('tempValue').textContent = temp.toFixed(2);
+      document.getElementById('humValue').textContent  = hum.toFixed(2);
+
+      // TODO: update chart using feeds (with Chart.js or similar)
+    }
+
+    setInterval(fetchData, 10000); // update every 10 s
+    fetchData();
+  </script>
+</body>
+</html>
